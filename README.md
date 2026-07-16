@@ -102,5 +102,11 @@ Anda harus menjalankan Backend dan Frontend secara bersamaan (pada dua terminal 
    ```
    *Frontend kini berjalan di http://localhost:5173* (Buka URL ini di browser Anda).
 
+## 🔐 Akses Akun Admin Default
+Saat database pertama kali diinisialisasi (seeded), sistem otomatis membuat satu akun administrator bawaan untuk keperluan demonstrasi dan manajemen.
+- **URL Admin:** `http://localhost:5173/admin/login`
+- **Username:** `admin`
+- **Password:** `admin123`
+
 ## 🧑‍🎓 Tentang Proyek
-Proyek ini dikembangkan sebagai implementasi praktek mata kuliah Kecerdasan Buatan.
+Proyek ini dikembangkan oleh **Muhammad Ridho Syaputra** sebagai implementasi praktis mata kuliah / tugas terkait Kecerdasan Buatan (Sistem Pakar).
