@@ -1,0 +1,55 @@
+======================================================
+DOKUMENTASI SISTEM PAKAR IDENTIFIKASI ULAR (SNAKE ID)
+======================================================
+
+1. LATAR BELAKANG
+Sistem pakar identifikasi ular (Snake ID) dibangun untuk memfasilitasi pengguna awam maupun pemerhati reptil dalam mengidentifikasi jenis spesies ular secara cepat dan akurat berdasarkan ciri-ciri fisiknya. Kesalahan dalam mengidentifikasi ular dapat berakibat fatal, terutama jika ular tersebut sangat berbisa. Oleh karena itu, sistem ini dirancang dengan menanamkan pengetahuan dari para pakar (herpetologis) ke dalam sebuah mesin komputasi (sistem pakar) agar pengetahuan tersebut dapat diakses oleh siapa saja.
+
+Sistem ini tidak hanya mengandalkan logika "Ya/Tidak" yang kaku, melainkan menggunakan metode "Certainty Factor (CF)" bergaya MYCIN yang mampu mengakomodasi ketidakpastian. Hal ini sangat krusial karena seringkali pengamat tidak 100% yakin dengan ciri fisik ular yang dilihatnya sekilas.
+
+
+2. ARSITEKTUR SISTEM
+Sistem ini dibangun dengan arsitektur modern Client-Server:
+- Frontend (Client): Menggunakan React.js dan Vite. Bertanggung jawab atas antarmuka pengguna yang dinamis, interaktif, dan responsif.
+- Backend (Server): Menggunakan Python dan FastAPI. Bertanggung jawab melayani API, melakukan komputasi matematis logika inferensi, dan mengelola database.
+- Database: Menggunakan SQLite (melalui SQLAlchemy ORM) untuk menyimpan data latih/pakar secara persisten.
+
+
+3. PROSES-PROSES UTAMA DALAM SISTEM
+
+A. Proses Identifikasi (Sisi Pengguna / Frontend)
+1. Pengguna membuka halaman "Identifikasi".
+2. Sistem akan mengambil (fetch) seluruh daftar "Ciri Fisik Ular" yang berstatus aktif dari backend.
+3. Pengguna disuguhkan daftar pertanyaan terkait ciri fisik tersebut.
+4. Pengguna merespon dengan memilih "Tingkat Keyakinan" menggunakan deretan tombol bergradasi (Segmented Buttons):
+   - Merah (Sangat Tidak Yakin) bernilai -1.0
+   - Abu-abu (Tidak Tahu) bernilai 0
+   - Hijau Tua (Sangat Yakin) bernilai 1.0
+5. Data gejala beserta bobot keyakinan dari pengguna (CF User) dibungkus menjadi format JSON dan dikirimkan ke Endpoint Backend (/api/identifikasi).
+
+B. Proses Inferensi / Perhitungan CF (Sisi Mesin / Backend)
+1. Backend menerima kumpulan input CF User.
+2. Mesin Inferensi mencari seluruh aturan (Rules / Basis Pengetahuan) aktif yang berkaitan dengan ciri fisik yang dilaporkan pengguna. Aturan ini menghubungkan Ciri Fisik -> Spesies Ular dengan bobot tertentu (CF Pakar).
+3. Backend melenyapkan (filter-out) spesies ular yang saat ini sedang dinonaktifkan oleh Admin, agar ular tersebut tidak ikut dihitung.
+4. Sistem mengkalkulasi CF Gejala tunggal: 
+   CF(Gejala) = CF(Pakar) x CF(User)
+5. Sistem mengkombinasikan seluruh CF Gejala yang menunjuk pada spesies ular yang sama menggunakan rumus MYCIN paralel:
+   - Jika kombinasi Positif: CF(Lama) + CF(Baru) * (1 - CF(Lama))
+   - Jika kombinasi Negatif: CF(Lama) + CF(Baru) * (1 + CF(Lama))
+   - Jika berlawanan: (CF(Lama) + CF(Baru)) / (1 - min(|CF(Lama)|, |CF(Baru)|))
+6. Hasil CF Kombinasi akhir dikalikan 100 untuk menjadi persentase.
+7. Backend mengurutkan hasil dari persentase terbesar hingga terkecil (Descending) dan mengembalikannya ke Frontend.
+
+C. Proses Manajemen Data (Sisi Admin)
+1. Admin memiliki portal login khusus yang dilindungi oleh sistem token JWT (JSON Web Token).
+2. Setelah masuk, Admin bisa mengelola 3 entitas utama: Data Ular, Data Ciri, dan Basis Pengetahuan (Rules).
+3. Sistem menggunakan logika "Soft Delete" terselubung (Toggling Status Aktif/Nonaktif). Jika ular dimatikan, ia tidak dihapus permanen, namun ia akan diabaikan secara total oleh Mesin Inferensi (proses identifikasi). Hal ini menjaga integritas data riwayat.
+4. Admin dapat dengan leluasa menentukan CF Pakar pada rentang -1.0 hingga 1.0.
+
+
+4. PENGELOLAAN MEDIA (GAMBAR)
+Pada halaman hasil identifikasi, sistem dilengkapi sistem Fail-Safe Image Loader. Sistem akan mencoba memanggil berkas foto ular di dalam folder "frontend/public/images/ular/" berdasarkan kode ularnya. Sistem pintar ini akan mencari format .png, lalu .jpg, lalu .jpeg secara berurutan. Jika gagal (gambar belum diunggah admin), sistem akan menyembunyikan frame gambar dengan mulus tanpa merusak estetika antarmuka UI (Tidak ada ikon gambar pecah/404).
+
+======================================================
+DOKUMENTASI SELESAI
+======================================================
