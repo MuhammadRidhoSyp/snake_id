@@ -8,6 +8,7 @@ def calculate_cf(db: Session, gejala_input: list):
     gejala_input: [{"ciri_kode": "C01", "cf_user": 0.8}, ...]
     """
 
+    #IF
     # Kumpulkan semua relasi rule yang terkait dengan gejala yang diinput user
     ciri_kodes = [g.ciri_kode for g in gejala_input]
     rules = db.query(BasisPengetahuan).filter(
@@ -22,6 +23,7 @@ def calculate_cf(db: Session, gejala_input: list):
     # struktur: {ular_kode: [{"ciri_kode": ..., "cf_pakar": ..., "cf_user": ..., "cf_gejala": ...}]}
     ular_calc = {}
 
+    #THEN
     for r in rules:
         if r.ular_kode not in ular_calc:
             ular_calc[r.ular_kode] = []
